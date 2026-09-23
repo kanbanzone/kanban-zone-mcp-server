@@ -78,9 +78,9 @@ test('create_checklist converts markdown in every task description', async t => 
     assert.equal(sent.tasks[1].description, '<p>second with <strong>bold</strong></p>');
 });
 
-// Everything below is a format Quill stores and the app renders. The server reads each of these
-// back into the same delta the editor would produce (kanban-zone-services utils/html-to-delta.js),
-// so what an LLM writes is what the card shows.
+// Everything below is a format the editor stores and the app renders. The server reads each of
+// these back into the same delta the editor itself would produce, so what an LLM writes is what
+// the card ends up showing.
 test('keeps the levels of a nested list', () => {
     assert.equal(
         markdownToHtml('- parent\n  - child\n    - grandchild'),
