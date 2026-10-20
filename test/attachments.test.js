@@ -12,7 +12,7 @@ registerAttachmentsTools({
     },
 });
 
-const SIGNED_URL = 'https://kz-files.s3.amazonaws.com/org/contract.pdf?X-Amz-Signature=abc123';
+const SIGNED_URL = 'https://files.s3.amazonaws.com/org/contract.pdf?X-Amz-Signature=abc123';
 const CONTRACT = {
     _id: '6710aabbccddeeff00110001',
     name: 'contract.pdf',
