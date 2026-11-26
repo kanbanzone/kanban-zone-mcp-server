@@ -90,6 +90,8 @@ const makeApiRequest = async (endpoint, { method = 'GET', body, query } = {}) =>
     return response.data;
 };
 
+const secondsText = seconds => (String(seconds) === '1' ? '1 second' : `${seconds} seconds`);
+
 const handleApiError = error => {
     if (axios.isAxiosError(error)) {
         const status = error.response && error.response.status;
@@ -113,6 +115,10 @@ const handleApiError = error => {
                 : 'Not found. Double-check the ID — and for mirror cards, pass the `board` (publicId) parameter.';
         }
         if (status === 429) {
+            const retryAfterSeconds = error.response.headers && error.response.headers['retry-after'];
+            if (retryAfterSeconds) {
+                return `Rate limit reached. Try again in ${secondsText(retryAfterSeconds)}.`;
+            }
             return 'Rate limit exceeded. Wait a moment before retrying.';
         }
         if (status && status >= 500) {

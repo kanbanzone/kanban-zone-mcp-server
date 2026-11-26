@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const axios = require('axios');
 
-const { initApiClient, makeApiRequest, runWithCredentials } = require('../src/client');
+const { initApiClient, makeApiRequest, runWithCredentials, handleApiError } = require('../src/client');
 
 // The stdio path: with no per-call context, requests authenticate with the env credential set by
 // initApiClient() at boot — identical to how the local server works today.
@@ -65,4 +65,20 @@ test('runWithCredentials binds call-scoped credentials, then falls back after', 
 
     assert.deepEqual(calls[0].auth, { username: 'reqAcc', password: 'reqSek' });
     assert.deepEqual(calls[1].auth, { username: 'envAccess', password: 'envSecret' });
+});
+
+const tooManyRequests = headers =>
+    new axios.AxiosError('Request failed with status code 429', 'ERR_BAD_REQUEST', {}, {}, {
+        status: 429,
+        headers,
+        data: { code: 2006, status: 429, name: 'TooManyRequests', message: 'Rate limit reached: 60 requests a minute.' },
+    });
+
+test('a 429 with Retry-After says how many seconds to wait', () => {
+    assert.equal(handleApiError(tooManyRequests({ 'retry-after': '23' })), 'Rate limit reached. Try again in 23 seconds.');
+    assert.equal(handleApiError(tooManyRequests({ 'retry-after': '1' })), 'Rate limit reached. Try again in 1 second.');
+});
+
+test('a 429 without Retry-After keeps the general advice', () => {
+    assert.equal(handleApiError(tooManyRequests({})), 'Rate limit exceeded. Wait a moment before retrying.');
 });
