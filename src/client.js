@@ -116,7 +116,7 @@ const handleApiError = error => {
         }
         if (status === 429) {
             const retryAfterSeconds = error.response.headers && error.response.headers['retry-after'];
-            if (retryAfterSeconds) {
+            if (/^\d+$/.test(retryAfterSeconds)) {
                 return `Rate limit reached. Try again in ${secondsText(retryAfterSeconds)}.`;
             }
             return 'Rate limit exceeded. Wait a moment before retrying.';

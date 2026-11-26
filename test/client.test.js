@@ -82,3 +82,8 @@ test('a 429 with Retry-After says how many seconds to wait', () => {
 test('a 429 without Retry-After keeps the general advice', () => {
     assert.equal(handleApiError(tooManyRequests({})), 'Rate limit exceeded. Wait a moment before retrying.');
 });
+
+test('a 429 whose Retry-After is a date, not seconds, keeps the general advice', () => {
+    const dated = tooManyRequests({ 'retry-after': 'Wed, 21 Oct 2026 07:28:00 GMT' });
+    assert.equal(handleApiError(dated), 'Rate limit exceeded. Wait a moment before retrying.');
+});
