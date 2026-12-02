@@ -74,29 +74,33 @@ const registerChecklistsTools = server => {
         {
             title: 'Update a checklist',
             description: [
-                'Update title or position of a checklist on a card.',
+                'Update the title or position of a checklist on a card, or hide or show it.',
                 '',
                 'Args:',
                 '  - id (string, required): checklist ObjectId.',
                 '  - title (string, optional)',
                 '  - position (number, optional, ≥0)',
+                "  - is_hidden (boolean, optional): true leaves the checklist off the card in the web and mobile apps, its tasks still counted in the card's totals; false shows it again.",
                 '',
                 'Examples:',
                 '  - "Rename checklist 670... to \'QA tasks\'"',
                 '  - "Move checklist 670... to position 0"',
+                '  - "Hide checklist 670... on its card"',
             ].join('\n'),
             inputSchema: {
                 id: objectIdField,
                 title: z.string().max(200).optional(),
                 position: z.number().int().min(0).optional(),
+                is_hidden: z.boolean().optional(),
             },
             annotations: IDEMPOTENT_WRITE,
         },
-        async ({ id, title, position }) =>
+        async ({ id, title, position, is_hidden }) =>
             safeRun(async () => {
                 const updates = {};
                 if (title !== undefined) updates.title = title;
                 if (position !== undefined) updates.position = position;
+                if (is_hidden !== undefined) updates.isHidden = is_hidden;
                 const data = await makeApiRequest(`/checklists/${id}`, { method: 'PATCH', body: updates });
                 return {
                     content: [{ type: 'text', text: `Updated checklist ${id}.` }],
@@ -139,7 +143,8 @@ const registerChecklistsTools = server => {
 
                 const renderChecklist = checklist => {
                     const tasks = Array.isArray(checklist.tasks) ? checklist.tasks : [];
-                    const lines = [`## ${checklist.title || '(untitled)'} (\`${checklist._id}\`)`];
+                    const hidden = checklist.isHidden ? ' (hidden)' : '';
+                    const lines = [`## ${checklist.title || '(untitled)'} (\`${checklist._id}\`)${hidden}`];
                     for (const task of tasks) {
                         const box = task.completed ? '[x]' : '[ ]';
                         lines.push(`- ${box} ${task.description} (\`${task._id}\`)`);
