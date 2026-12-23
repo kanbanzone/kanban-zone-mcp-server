@@ -20,7 +20,7 @@ const registerChecklistsTools = server => {
                 '  - card (string, required): card ObjectId.',
                 '  - title (string, optional): checklist title.',
                 '  - checklistTemplate (string, optional): checklist template ObjectId.',
-                `  - tasks (array, optional): list of { description: string }. ${RICH_TEXT_HELP} Task position is taken from array index — any \`position\` field on a task is ignored.`,
+                `  - tasks (array, optional): list of { description: string }. ${RICH_TEXT_HELP} The tasks keep the order of the array.`,
                 '',
                 'Examples:',
                 '  - "Add a checklist to card 670... with tasks: write tests, update docs"',
@@ -32,7 +32,7 @@ const registerChecklistsTools = server => {
                 checklistTemplate: objectIdField.optional(),
                 tasks: z
                     .array(
-                        z.object({
+                        z.strictObject({
                             description: z
                                 .string()
                                 .min(1)

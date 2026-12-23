@@ -90,6 +90,44 @@ test('get_card markdown shows the title, number and description from CardItem', 
     );
 });
 
+test('get_card markdown lists every field the API sends, without the empty ones', async t => {
+    mockApi(t, {
+        _id: '6700aabbccddeeff00112233',
+        CardItem: {
+            boardTitle: 'App Development',
+            columnTitle: 'Code',
+            number: 28407,
+            title: 'Notification follow-ups',
+            description: '<p>Review the digest fixes.</p>',
+            blocked: true,
+            blockedReason: 'Waiting for the vendor',
+            startDate: undefined,
+            dueAt: '2026-12-30T09:00:00.000Z',
+            owner: 'alice@example.com',
+            label: null,
+            completedTasksCount: 0,
+            watchers: [],
+            customFields: [{ label: 'Project Code', value: 'ABC-123' }],
+        },
+        meta: {},
+    });
+    const result = await tools.kanbanzone_get_card.handler({ id: 28407, response_format: 'markdown' });
+
+    assert.deepEqual(result.content[0].text.split('\n'), [
+        '# #28407 Notification follow-ups',
+        '- **id**: 6700aabbccddeeff00112233',
+        '- **boardTitle**: App Development',
+        '- **columnTitle**: Code',
+        '- **blocked**: true',
+        '- **blockedReason**: Waiting for the vendor',
+        '- **dueAt**: 2026-12-30T09:00:00.000Z',
+        '- **owner**: alice@example.com',
+        '- **completedTasksCount**: 0',
+        '- **customFields**: [{"label":"Project Code","value":"ABC-123"}]',
+        '- **description**: <p>Review the digest fixes.</p>',
+    ]);
+});
+
 // The API returns cards updated within the last N days (lastActionAt after now - N days).
 test('list_cards describes days_since_last_update as cards updated within the last N days', () => {
     assert.match(tools.kanbanzone_list_cards.description, /days_since_last_update[^\n]*updated within the last N days/);

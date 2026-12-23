@@ -27,12 +27,19 @@ const renderCardLine = card => {
     return `- ${number}**${c.title}** (\`${id}\`)${owner}`;
 };
 
-// GET /cards/{id} nests the card under CardItem.
+const isEmpty = value =>
+    value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
+
+// GET /cards/{id} nests the card under CardItem. Every field is listed under the API's own name,
+// so a field the API adds later needs no change here.
 const renderCard = data => {
-    const c = data.CardItem || data;
-    const number = c.number !== undefined ? `#${c.number} ` : '';
-    const description = c.description ? `\n- **description**: ${c.description}` : '';
-    return `# ${number}${c.title}\n- **id**: ${data._id}${description}`;
+    const { number, title, description, ...fields } = data.CardItem || data;
+    const lines = [`# #${number} ${title}`, `- **id**: ${data._id}`];
+    for (const [name, value] of Object.entries({ ...fields, description })) {
+        if (isEmpty(value)) continue;
+        lines.push(`- **${name}**: ${typeof value === 'object' ? JSON.stringify(value) : value}`);
+    }
+    return lines.join('\n');
 };
 
 // History events are `type` (entity.verb) plus the changed `field`; `action` is the deprecated pair
@@ -280,7 +287,7 @@ const registerCardsTools = server => {
                 blockedReason: z.string().max(2000).optional(),
                 customFields: z
                     .array(
-                        z.object({
+                        z.strictObject({
                             label: z.string().min(1),
                             value: z.union([z.string(), z.number(), z.boolean()]),
                         })

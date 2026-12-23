@@ -1,3 +1,4 @@
+const { z } = require('zod');
 const { registerOrganizationTools } = require('./organization');
 const { registerBoardsTools } = require('./boards');
 const { registerCardsTools } = require('./cards');
@@ -8,7 +9,14 @@ const { registerChecklistsTools } = require('./checklists');
 const { registerTasksTools } = require('./tasks');
 const { registerLabelsTools } = require('./labels');
 
-const registerAllTools = server => {
+// zod drops a parameter it doesn't know, so a misspelled filter would list the whole board.
+const refuseUnknownParameters = server => ({
+    registerTool: (name, { inputSchema, ...definition }, handler) =>
+        server.registerTool(name, { ...definition, inputSchema: z.strictObject(inputSchema) }, handler),
+});
+
+const registerAllTools = mcpServer => {
+    const server = refuseUnknownParameters(mcpServer);
     registerOrganizationTools(server);
     registerBoardsTools(server);
     registerCardsTools(server);
