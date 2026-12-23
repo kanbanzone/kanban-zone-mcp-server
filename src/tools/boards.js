@@ -163,16 +163,11 @@ const registerBoardsTools = server => {
             title: 'List board columns',
             path: 'columns',
             label: 'Columns',
-            extraSchema: {
-                query: z
-                    .string()
-                    .optional()
-                    .describe('Optional substring to filter column titles.'),
-                include_default: z
-                    .boolean()
-                    .optional()
-                    .describe('Include the default "Backlog" / "Done" / archive columns.'),
-            },
+            extraArgs: [
+                '  - query (string, optional): only the columns whose title contains this text.',
+                "  - include_default (boolean, optional): when no column matches, return the board's default column.",
+            ],
+            extraSchema: { query: z.string().optional(), include_default: z.boolean().optional() },
             buildQuery: ({ query, include_default }) => ({
                 query,
                 includeDefault: include_default ? 'true' : undefined,
@@ -230,7 +225,7 @@ const registerBoardsTools = server => {
                     '',
                     'Args:',
                     '  - board (string, required): the board publicId, e.g. "OeMrbG8g".',
-                    ...Object.keys(sub.extraSchema).map(key => `  - ${key}: see schema.`),
+                    ...(sub.extraArgs || []),
                     '  - response_format ("markdown" | "json"): output format. Defaults to markdown.',
                     '',
                     `Example: ${sub.example}`,

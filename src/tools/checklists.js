@@ -18,7 +18,7 @@ const registerChecklistsTools = server => {
                 '',
                 'Args:',
                 '  - card (string, required): card ObjectId.',
-                '  - title (string, optional): checklist title.',
+                '  - title (string, optional): checklist title. Needed without a checklistTemplate, which has a title of its own.',
                 '  - checklistTemplate (string, optional): checklist template ObjectId.',
                 `  - tasks (array, optional): list of { description: string }. ${RICH_TEXT_HELP} The tasks keep the order of the array.`,
                 '',

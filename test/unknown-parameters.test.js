@@ -75,6 +75,15 @@ test('every tool refuses a parameter it does not have', async t => {
     assert.equal(calls.length, 0);
 });
 
+test('every tool documents the parameters it takes, and no others', async t => {
+    const client = await connect(t);
+    const { tools } = await client.listTools();
+    for (const { name, description, inputSchema } of tools) {
+        const documented = [...description.matchAll(/^ {2}- (\w+) \(/gm)].map(([, parameter]) => parameter);
+        assert.deepEqual(documented, Object.keys(inputSchema.properties), name);
+    }
+});
+
 test('a custom field and a checklist task refuse a field they do not have', async t => {
     const calls = mockApi(t, {});
     const client = await connect(t);
