@@ -12,7 +12,7 @@
 - Create, list, get, update, move, and search cards.
 - Inspect a card's history and time-in-column metrics.
 - Create, get, and update labels.
-- Add comments.
+- Add comments, reply to them, leave notes on tasks, and mention people.
 - Link cards as parent and child or predecessor and successor, change a link's type, and unlink them.
 - List a card's attachments and get a download link for one.
 - Create, update, and list checklists — including bulk task creation in a single call.
